@@ -64,7 +64,7 @@ interface FacturaModalProps {
   onClose: () => void;
   pedido: any;
   isClientView?: boolean;
-  onFacturaUpdated?: (pedidoId: string, updates: { factura_fecha?: string; factura_fiscal?: string }) => void;
+  onFacturaUpdated?: (pedidoId: string, updates: { factura_fecha?: string; factura_fiscal?: string; factura_condicion_pago?: string }) => void;
 }
 
 function toLocalDateInput(dateSource?: string | Date | null): string {
@@ -155,7 +155,7 @@ export function FacturaModal({ isOpen, onClose, pedido, onFacturaUpdated }: Fact
         setClienteDireccion(pedido.cliente_direccion || '');
         setClienteRTN(pedido.cliente_rtn || '');
         setClienteRazonSocial(pedido.cliente_razon_social || '');
-        setCondicionPago('CONTADO'); // Default
+        setCondicionPago(pedido.factura_condicion_pago || 'CONTADO');
         
         // Usar la fecha guardada de la factura; si no existe, usar fecha del pedido y por último la fecha actual
         if (pedido.factura_fecha) {
@@ -199,7 +199,7 @@ export function FacturaModal({ isOpen, onClose, pedido, onFacturaUpdated }: Fact
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [isOpen, pedido]);
+  }, [isOpen, pedido?.id]);
 
   // Descarga las fuentes de Google y devuelve un <style> con @font-face en base64
   // para que html2canvas y el iframe puedan renderizar la tipografía correctamente.
@@ -234,11 +234,12 @@ export function FacturaModal({ isOpen, onClose, pedido, onFacturaUpdated }: Fact
     const printContent = document.getElementById('factura-content');
     if (!printContent) return;
 
-    // Persistir la fecha de emisión y número fiscal en la factura al imprimir
+    // Persistir la fecha de emisión, condición de pago y número fiscal en la factura al imprimir
     if (pedido?.factura_id) {
       try {
-        const payload: { fecha_emision?: string; numero_fiscal?: string } = {
+        const payload: { fecha_emision?: string; numero_fiscal?: string; condicion_pago?: string } = {
           fecha_emision: facturaFecha,
+          condicion_pago: condicionPago,
         };
         if (numeroFiscalLocal) {
           payload.numero_fiscal = numeroFiscalLocal;
@@ -247,9 +248,10 @@ export function FacturaModal({ isOpen, onClose, pedido, onFacturaUpdated }: Fact
         onFacturaUpdated?.(pedido.id, {
           factura_fecha: facturaFecha,
           factura_fiscal: numeroFiscalLocal || pedido.factura_fiscal,
+          factura_condicion_pago: condicionPago,
         });
       } catch (err) {
-        console.error('Error al guardar fecha de factura:', err);
+        console.error('Error al guardar datos de factura:', err);
       }
     }
 

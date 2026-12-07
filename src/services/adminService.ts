@@ -244,7 +244,7 @@ export async function addDetallePedido(data: { pedido: string | number, producto
 }
 
 
-export async function updateFactura(id: string, data: { fecha_emision?: string; numero_fiscal?: string }) {
+export async function updateFactura(id: string, data: { fecha_emision?: string; numero_fiscal?: string; condicion_pago?: string }) {
   const response = await fetch(`${API_URL}/facturas/${id}/`, {
     method: 'PATCH',
     headers: getAuthHeaders(),
